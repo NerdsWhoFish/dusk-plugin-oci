@@ -3,7 +3,7 @@ module github.com/NerdsWhoFish/dusk-plugin-oci
 go 1.26.5
 
 require (
-	github.com/NerdsWhoFish/dusk-plugin-sdk v1.0.0
+	github.com/NerdsWhoFish/dusk-plugin-sdk v1.0.1
 	golang.org/x/mod v0.39.0
 	google.golang.org/grpc v1.83.0
 	google.golang.org/protobuf v1.36.12
