@@ -52,6 +52,33 @@ func TestLive(t *testing.T) {
 	}
 	t.Logf("%d entities, %d relations, partial %v",
 		len(batch.GetEntities()), len(batch.GetRelations()), batch.GetPartial())
+
+	inspectPastTheCap(ctx, t, client)
+}
+
+// inspectPastTheCap reads a tag the batch deliberately left out, which is the
+// action that makes the cap defensible rather than lossy.
+func inspectPastTheCap(ctx context.Context, t *testing.T, client *registry.Client) {
+	t.Helper()
+
+	repositories, err := client.Repositories(ctx, client.Observed)
+	if err != nil || len(repositories) == 0 {
+		t.Fatalf("list the repositories: %v", err)
+	}
+
+	first := repositories[0]
+	tags, err := client.Tags(ctx, first)
+	if err != nil || len(tags) == 0 {
+		t.Fatalf("list the tags of %s: %v", first, err)
+	}
+
+	oldest := tags[len(tags)-1]
+	read, err := client.InspectTag(ctx, first, oldest)
+	if err != nil {
+		t.Fatalf("inspect %s:%s: %v", first, oldest, err)
+	}
+	t.Logf("inspected %s:%s of %d tags: %s %v %s",
+		first, oldest, len(tags), read.Digest, read.Platforms, registry.Human(read.Size))
 }
 
 func split(value string) []string {
